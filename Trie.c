@@ -10,12 +10,12 @@ struct trie{
 
 Trie* cria_Trie(){
     Trie* tr = (struct trie*) calloc(1, sizeof(struct trie));
-    if(tr == NULL) return NULL;
-    return tr;
+    return tr; //se for NULL retorna NULL
 }
 
-int insere_Trie(Trie* tr, char* str){
+int insere_Trie(Trie* tr, const char* str){
     if(tr == NULL) return 0;
+    if(str[0] == '\0') return 0; //str vazia não entra
     for(int i = 0; str[i] != '\0'; i++){
         if(tr->filhos[str[i] - 'a'] == NULL){
             tr->filhos[str[i] - 'a'] = cria_Trie(); //faz o filho que era NULL receber o novo no
@@ -27,10 +27,10 @@ int insere_Trie(Trie* tr, char* str){
     return 1;
 }
 
-void monta_palavras(Trie *tr, char** buffer, int str_size, int* max){
+static void monta_palavras(Trie *tr, char** buffer, int str_size, int* max){
     if (tr->end_flag == 1){
         (*buffer)[str_size] = '\0'; //finaliza a palavra
-        printf("%s\n", *buffer);
+        printf("    %s\n", *buffer);
     }
     for(int i = 0; i < 26; i++){
         if(tr->filhos[i] != NULL){
@@ -45,27 +45,37 @@ void monta_palavras(Trie *tr, char** buffer, int str_size, int* max){
             monta_palavras(tr->filhos[i],buffer,str_size+1,max);
         }
     }
-    //funcionou. Agora é liberar o buffer, criar libera_Trie, refinar tudo, tentar deixar legivel, commitar, e criar a main 
 
 }
 
-void lista_prefixo_Trie(Trie* tr, char* prefixo){
-    if(tr == NULL) return;
-    int max = strlen(prefixo);
-    if (max == 0) return; //convenção: se não passou prefixo então não sugere nenhum complemento
-    int str_size = max; 
+int palavra_valida(const char* str){
+    for(int i=0; str[i]!='\0';i++){
+        if(str[i] < 'a' || str[i] > 'z'){ //se não estiver entre o alfabeto minusculo
+            return 0;
+        }
+    }
+    return 1;
+}
+
+int lista_prefixo_Trie(Trie* tr, const char* prefixo){
+    if(tr == NULL) return 0;
+    int str_size = strlen(prefixo); 
+    int max = str_size>0 ? str_size : 16; //max começa com o tamanho do prefixo ou 16 caso o prefixo seja vazio
     char* buffer = malloc(max * sizeof(char) + 1);
-    if (buffer == NULL) return;
+    if (buffer == NULL) return 0;
     strcpy(buffer, prefixo); buffer[max] = '\0';
     for(int i = 0; prefixo[i] != '\0'; i++){
         tr = tr->filhos[prefixo[i] - 'a'];
-        if(tr == NULL) return; //prefixo não contido na arvore, ent n lista nada
+        if(tr == NULL){ //prefixo não contido na arvore, ent n lista nada
+            free(buffer);
+            return 0;
+        }; 
     }
     //percorre até o final de cada caminho(palavra) a partir do prefixo
     monta_palavras(tr, &buffer, str_size, &max);
     free(buffer);
+    return 1;
 }
-
 
 void libera_Trie(Trie *tr){
     if (tr == NULL) return;
@@ -77,14 +87,3 @@ void libera_Trie(Trie *tr){
     free(tr);
 }
 
-int main(void){
-    Trie *tr = cria_Trie();
-    insere_Trie(tr,"and");
-    insere_Trie(tr,"ant");
-    insere_Trie(tr,"damasco");
-    insere_Trie(tr,"damasce");
-    insere_Trie(tr,"damasca");
-    lista_prefixo_Trie(tr,"d");
-    libera_Trie(tr);
-    return 0;
-}
