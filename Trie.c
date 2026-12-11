@@ -17,7 +17,7 @@ int insere_Trie(Trie* tr, const char* str){
     if(tr == NULL) return 0;
     if(str[0] == '\0') return 0; //str vazia não entra
     for(int i = 0; str[i] != '\0'; i++){
-        if(tr->filhos[str[i] - 'a'] == NULL){
+        if(tr->filhos[str[i] - 'a'] == NULL){ //localiza o ponteiro que representa a letra
             tr->filhos[str[i] - 'a'] = cria_Trie(); //faz o filho que era NULL receber o novo no
             if(tr->filhos[str[i] - 'a'] == NULL) return 0;
         }
@@ -41,7 +41,7 @@ static void monta_palavras(Trie *tr, char** buffer, int str_size, int* max){
                 *buffer = aux;
                 (*buffer)[*max] = '\0';
             }
-            (*buffer)[str_size] = 'a' + i; //calcula a letra pelo valor ascii 
+            (*buffer)[str_size] = 'a' + i; //calcula a letra pelo pos do ponteiro 
             monta_palavras(tr->filhos[i],buffer,str_size+1,max);
         }
     }
@@ -60,7 +60,7 @@ int palavra_valida(const char* str){
 int lista_prefixo_Trie(Trie* tr, const char* prefixo){
     if(tr == NULL) return 0;
     int str_size = strlen(prefixo); 
-    int max = str_size>0 ? str_size : 16; //max começa com o tamanho do prefixo ou 16 caso o prefixo seja vazio
+    int max = str_size>0 ? str_size : 16; //tamanho max do buffer
     char* buffer = malloc(max * sizeof(char) + 1);
     if (buffer == NULL) return 0;
     strcpy(buffer, prefixo); buffer[max] = '\0';
